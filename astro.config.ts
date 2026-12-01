@@ -1,15 +1,12 @@
-import { defineConfig, envField, fontProviders, sessionDrivers } from 'astro/config';
-import { loadEnv } from 'vite';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
-
-const { REDIS_URL } = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 import sitemap from '@astrojs/sitemap';
 import remarkUnwrapImages from 'remark-unwrap-images';
 import rehypeExternalLinks from 'rehype-external-links';
 import { remarkReadingTime } from './src/utils/remark-reading-time';
 import icon from 'astro-icon';
-import vercelAdapter from '@astrojs/vercel';
+import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import respectify from '@respectify/astro';
 import { COMMENTS_API_PATH } from './src/lib/comments-config';
@@ -21,17 +18,14 @@ import remarkDirective from 'remark-directive';
 export default defineConfig({
   site: 'https://www.nickhodges.com/',
   output: 'server',
-  adapter: vercelAdapter({
-    webAnalytics: {
-      enabled: true,
-    },
-    // Runtime fs.readFile of Respectify config needs this in the serverless bundle
-    includeFiles: ['./respectify.config.json'],
+  adapter: cloudflare({
+    // Prerendered routes (the OG images) read fonts with node:fs and use native modules
+    prerenderEnvironment: 'node',
+    // Sharp at build time for prerendered pages; on-demand pages serve images unchanged
+    imageService: 'compile',
   }),
   session: {
-    driver: sessionDrivers.redis({
-      url: REDIS_URL ?? process.env.REDIS_URL ?? '',
-    }),
+    // Stored in Workers KV: the adapter configures the SESSION binding (wrangler.jsonc)
     cookie: {
       name: 'session',
       sameSite: 'lax',
@@ -100,12 +94,6 @@ export default defineConfig({
       RESPECTIFY_API_KEY: envField.string({ context: 'server', access: 'secret' }),
       ADMIN_EMAIL: envField.string({ context: 'server', access: 'secret' }),
       ADMIN_PASSWORD: envField.string({ context: 'server', access: 'secret' }),
-      REDIS_URL: envField.string({ context: 'server', access: 'secret' }),
-      // The comments database (Turso). Required on Vercel deployments; local work uses .data/comments.db
-      ASTRO_DB_REMOTE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      ASTRO_DB_APP_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Set by Vercel on its deployments
-      VERCEL_ENV: envField.enum({ context: 'server', access: 'public', values: ['production', 'preview', 'development'], optional: true }),
     },
   },
   vite: {

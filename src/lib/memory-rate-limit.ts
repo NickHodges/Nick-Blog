@@ -12,27 +12,30 @@ export interface IRateLimiter {
   check(key: string): Promise<RateLimitResult>;
 }
 
+/** How often expired keys are swept out of memory */
+const CLEANUP_INTERVAL_MS = 60_000;
+
 /** Sliding-window rate limiter kept entirely in process memory. */
 export class SlidingWindowRateLimiter implements IRateLimiter {
   private readonly requests = new Map<string, number[]>();
   private readonly windowMs: number;
   private readonly maxRequests: number;
-  private cleanupTimer: ReturnType<typeof setInterval>;
+  private lastCleanup = 0;
 
   constructor(config: MemoryRateLimitConfig) {
     this.windowMs = config.windowMs;
     this.maxRequests = config.maxRequests;
-
-    this.cleanupTimer = setInterval(() => this.cleanup(), 60_000);
-
-    if (typeof this.cleanupTimer === 'object' && 'unref' in this.cleanupTimer) {
-      this.cleanupTimer.unref();
-    }
   }
 
   check(key: string): Promise<RateLimitResult> {
     const now = Date.now();
     const windowStart = now - this.windowMs;
+
+    // Swept here, not on a timer: Cloudflare Workers allow no timers outside a request
+    if (now - this.lastCleanup >= CLEANUP_INTERVAL_MS) {
+      this.lastCleanup = now;
+      this.cleanup(now);
+    }
 
     const timestamps = this.requests.get(key) ?? [];
     const valid = timestamps.filter((t) => t > windowStart);
@@ -48,8 +51,7 @@ export class SlidingWindowRateLimiter implements IRateLimiter {
     return Promise.resolve({ allowed: true, retryAfterMs: 0 });
   }
 
-  private cleanup(): void {
-    const now = Date.now();
+  private cleanup(now: number): void {
     const windowStart = now - this.windowMs;
 
     for (const [key, timestamps] of this.requests) {
