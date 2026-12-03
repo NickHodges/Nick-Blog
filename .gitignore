@@ -30,3 +30,8 @@ lint_output.txt
 # local comments database (npm run db:local)
 .data/
 .env*.local
+
+# Cloudflare: local state, generated binding types, local secrets
+.wrangler/
+worker-configuration.d.ts
+.dev.vars*

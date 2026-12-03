@@ -5,7 +5,10 @@
 - `npm run dev` - Start development server (localhost:4321)
 - `npm run build` - Production build (`astro build`)
 - `npm run build:ci` - Same build, for CI
-- `npm run db:local` - Create the local comments database `.data/comments.db` (git-ignored)
+- `npm run db:local` - Apply `./migrations` to the local D1 database (under `.wrangler/`, git-ignored)
+- `npm run db:remote` - Apply `./migrations` to the live D1 database
+- `npm run db:generate` - Generate a migration from `src/lib/database/schema.ts`
+- `npm run deploy` - Build and deploy to Cloudflare Workers
 - `npm run preview` - Preview production build locally
 - `npm run check` - Type check with `astro check`
 - `npm test` - Run unit tests
@@ -39,16 +42,17 @@ Both `post` and `delphi` render at `/posts/[slug]`.
 ### Authentication
 
 - Single admin account via `ADMIN_EMAIL` / `ADMIN_PASSWORD` env vars
-- Astro Sessions API with Redis (`REDIS_URL`)
+- Astro Sessions API with Workers KV (the `SESSION` binding, configured by the adapter)
 - Login at `/login`; session cookie name is `session`
 - Middleware in `src/middleware/index.ts` hydrates `context.locals.isAuthenticated`
 
 ### Backend Integration
 
 - Astro Actions in `src/actions/` for comments and auth
-- Comments are stored in the blog's own Turso (libSQL) database through Drizzle ORM and `@respectify/astro/sqlite` — no Astro DB, and nothing to do with the Respectify (respectify.ai) databases
-- `src/lib/comments/comments-database.ts` connects: Turso (`ASTRO_DB_REMOTE_URL`, `ASTRO_DB_APP_TOKEN`) only on Vercel production/preview (`VERCEL_ENV`); everywhere else the local `.data/comments.db`, so local work never writes live comments
-- The `Comment` table is the one Astro DB created; `src/lib/comments/schema.ts` re-exports it for drizzle-kit (`drizzle.local.config.ts`, local database only)
+- Comments are stored in the blog's own Cloudflare D1 database (the `DB` binding in `wrangler.jsonc`) through Drizzle ORM and `@respectify/astro/sqlite` — nothing to do with the Respectify (respectify.ai) databases
+- `src/lib/database/database.ts` connects (`drizzle-orm/d1`); `astro dev` and `astro preview` use Wrangler's local copy, so local work never writes live comments
+- `src/lib/database/schema.ts` holds the tables: `Comment` (the one Astro DB first created) and `RateLimitHit`; drizzle-kit only generates SQL into `./migrations`, Wrangler applies it
+- Login and comment rate limits are counted in `RateLimitHit` (`src/lib/rate-limit.ts`), loaded on demand by the middleware because the D1 binding does not exist while prerendering in Node
 - Comment moderation via `@respectify/astro` npm integration
 - Comments fetched at runtime via `/api/comments` on prerendered post pages
 
@@ -64,14 +68,16 @@ Both `post` and `delphi` render at `/posts/[slug]`.
 ### Search
 
 - Pagefind indexes prerendered HTML at build time
-- Postbuild script: `pagefind --site dist/client/` (copied to Vercel static output)
+- Postbuild script: `pagefind --site dist/client/`
 - Search UI in `src/components/Search.astro` (production builds only)
 
 ### Deployment
 
-- Vercel with `@astrojs/vercel` adapter
-- `output: 'server'` with most pages prerendered
-- Requires `REDIS_URL`, Respectify credentials, and Turso credentials for production
+- Cloudflare Workers with `@astrojs/cloudflare` (`wrangler.jsonc`); see `CLOUDFLARE_SETUP.md`
+- `output: 'server'` with most pages prerendered (in Node: `prerenderEnvironment: 'node'`)
+- Server code runs in the Workers runtime, in dev too: no filesystem, no native modules, no timers outside a request
+- Security headers: `public/_headers` for static assets, `src/lib/security-headers.ts` for Worker responses — keep them in step
+- Requires the admin and Respectify credentials as Worker secrets
 
 ## File Organization
 

@@ -38,7 +38,5 @@ jobs:
         env:
           ADMIN_EMAIL: ci@example.com
           ADMIN_PASSWORD: ci-test-password
-          REDIS_URL: redis://localhost:6379
           RESPECTIFY_EMAIL: ci@example.com
           RESPECTIFY_API_KEY: ci-test-key
-          ASTRO_DATABASE_FILE: ./.astro/content.db

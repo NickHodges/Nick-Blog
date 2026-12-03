@@ -101,8 +101,8 @@ const courseDial = ['  4  3  2', '   . . .', '    ...', '5 ---*--- 1', '    ...'
     if (!response.ok) {
       throw new Error(`startrek.wasm could not be loaded (HTTP ${response.status})`);
     }
-    const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
-    return instance;
+    const program = await WebAssembly.compile(await response.arrayBuffer());
+    return WebAssembly.instantiate(program, go.importObject);
   }
 
   function initStarTrek(): void {

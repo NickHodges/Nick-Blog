@@ -46,10 +46,9 @@ The Site uses Vercel Web Analytics, which collects anonymous usage data (page vi
 
 The Site uses the following third-party services:
 
-- **Vercel** — Hosting and analytics
+- **Cloudflare** — Hosting, and database hosting for comments
 - **Respectify** — Comment moderation
 - **Google Ads** — Conversion tracking (only with your consent)
-- **Turso** — Database hosting for comments
 
 ## Data Retention
 
