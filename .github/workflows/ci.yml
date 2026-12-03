@@ -64,14 +64,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The build only checks that these exist: the Worker reads its real secrets at runtime
+      # The build only checks that these exist: the Worker reads its real secrets at runtime.
+      # `npm run build`, not build:ci: only it runs the postbuild step that writes the search index
       - name: Run build
-        run: npm run build:ci
+        run: npm run build
         env:
           ADMIN_EMAIL: ci@example.com
           ADMIN_PASSWORD: ci-test-password
           RESPECTIFY_EMAIL: ci@example.com
           RESPECTIFY_API_KEY: ci-test-key
+
+      # `npm run build` also runs the postbuild Pagefind step; a deploy without the index breaks search
+      - name: Check the search index was built
+        run: test -f dist/client/pagefind/pagefind.js
 
       - name: Apply database migrations
         run: npx wrangler d1 migrations apply DB --remote
