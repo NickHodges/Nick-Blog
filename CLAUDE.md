@@ -78,6 +78,7 @@ Both `post` and `delphi` render at `/posts/[slug]`.
 - `output: 'server'` with most pages prerendered (in Node: `prerenderEnvironment: 'node'`)
 - Server code runs in the Workers runtime, in dev too: no filesystem, no native modules, no timers outside a request
 - Security headers: `public/_headers` for static assets, `src/lib/security-headers.ts` for Worker responses — keep them in step
+- `nickhodges.com` redirects to `www.nickhodges.com` through a Redirect Rule in the Cloudflare dashboard (not in this repo); logins are per hostname, so `www` is the only one served
 - Requires the admin and Respectify credentials as Worker secrets
 
 ## File Organization

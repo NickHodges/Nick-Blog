@@ -8,7 +8,9 @@
     "binding": "ASSETS",
     "directory": "./dist",
   },
-  // The site's domains; Cloudflare creates their DNS records and certificates
+  // The site's domains; Cloudflare creates their DNS records and certificates.
+  // A Redirect Rule in the Cloudflare dashboard ("Root to www") sends nickhodges.com to www before
+  // the Worker runs; the bare domain stays attached here so it keeps its DNS record and certificate
   "routes": [
     { "pattern": "www.nickhodges.com", "custom_domain": true },
     { "pattern": "nickhodges.com", "custom_domain": true },
