@@ -30,3 +30,10 @@ touches the live database. Secrets are read from `.env`.
 
 Edit `src/lib/database/schema.ts`, then `npm run db:generate`, `npm run db:local`, and
 `npm run db:remote` when deploying.
+
+## Automatic deploys
+
+A push to `main` runs `.github/workflows/ci.yml`. When the checks pass, its `deploy` job applies
+`./migrations` to the live database and deploys the Worker. It needs two GitHub Actions secrets:
+`CLOUDFLARE_API_TOKEN` (a token that can edit Workers, KV and D1) and `CLOUDFLARE_ACCOUNT_ID`.
+`npm run deploy` still deploys by hand.
