@@ -74,6 +74,7 @@ Both `post` and `delphi` render at `/posts/[slug]`.
 ### Deployment
 
 - Cloudflare Workers with `@astrojs/cloudflare` (`wrangler.jsonc`); see `CLOUDFLARE_SETUP.md`
+- A push to `main` deploys through the `deploy` job in `.github/workflows/ci.yml`, after the checks pass (GitHub secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)
 - `output: 'server'` with most pages prerendered (in Node: `prerenderEnvironment: 'node'`)
 - Server code runs in the Workers runtime, in dev too: no filesystem, no native modules, no timers outside a request
 - Security headers: `public/_headers` for static assets, `src/lib/security-headers.ts` for Worker responses — keep them in step
