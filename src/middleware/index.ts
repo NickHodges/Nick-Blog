@@ -1,13 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import type { IRateLimiter } from '../lib/rate-limit';
+import { findRateLimitedRoute, type LimiterName } from '../lib/rate-limited-routes';
 import { applySecurityHeaders } from '../lib/security-headers';
-
-type LimiterName = 'loginLimiter' | 'commentLimiter';
-
-const rateLimitedRoutes: Record<string, LimiterName> = {
-  '/_actions/auth.login': 'loginLimiter',
-  '/_actions/comments.submit': 'commentLimiter',
-};
 
 /**
  * Imported on demand: the limiters use the D1 binding, which exists only in the Workers runtime,
@@ -24,13 +18,12 @@ function getClientIp(clientAddress: string | undefined): string {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { pathname } = context.url;
-  const limiterName = rateLimitedRoutes[pathname];
+  const rateLimited = findRateLimitedRoute(context.url.pathname);
 
-  if (limiterName && context.request.method === 'POST') {
-    const limiter = await loadLimiter(limiterName);
+  if (rateLimited && context.request.method === 'POST') {
+    const limiter = await loadLimiter(rateLimited.limiter);
     const ip = getClientIp(context.clientAddress);
-    const key = `${ip}:${pathname}`;
+    const key = `${ip}:${rateLimited.route}`;
     const result = await limiter.check(key);
 
     if (!result.allowed) {

@@ -8,6 +8,11 @@
     "binding": "ASSETS",
     "directory": "./dist",
   },
+  // The site's domains; Cloudflare creates their DNS records and certificates
+  "routes": [
+    { "pattern": "www.nickhodges.com", "custom_domain": true },
+    { "pattern": "nickhodges.com", "custom_domain": true },
+  ],
   "observability": {
     "enabled": true,
   },
