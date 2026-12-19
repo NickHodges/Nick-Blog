@@ -21,7 +21,9 @@ touches the live database. Secrets are read from `.env`.
    on the first deploy.
 3. `npm run db:remote`: applies `./migrations` to the live D1 database.
 4. Set the secrets, once each: `npx wrangler secret put <NAME>` for `ADMIN_EMAIL`,
-   `ADMIN_PASSWORD`, `RESPECTIFY_EMAIL` and `RESPECTIFY_API_KEY`.
+   `ADMIN_PASSWORD`, `RESPECTIFY_EMAIL` and `RESPECTIFY_API_KEY`. For an email on every new
+   comment, also `RESEND_API_KEY`, `COMMENT_NOTIFICATION_FROM` (an address on a domain verified
+   in Resend) and `COMMENT_NOTIFICATION_TO`; without all three, comments work and no email is sent.
 5. Import the existing comments from Turso into the `Comment` table (rows only: the migration
    already created the table), then compare row counts on both sides.
 6. Add the custom domain to the Worker. The domain's DNS must be on Cloudflare.

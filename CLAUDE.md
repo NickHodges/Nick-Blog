@@ -61,6 +61,7 @@ Both `post` and `delphi` render at `/posts/[slug]`.
 - `@respectify/astro` integration in `astro.config.ts` (`runtime: './src/respectify.runtime.ts'`, custom `commentsApiPath: '/api/comments'`)
 - `src/respectify.runtime.ts` holds the comment store and `getPostUrl` (functions can't go in `astro.config`)
 - Comments submitted via `comments.submit` action (`respectifyCommentActions`)
+- Every stored comment is emailed to the owner through Resend: `src/lib/comments/` wraps the comment store, `src/lib/email/` sends (plain `fetch`, no SDK); off unless `RESEND_API_KEY`, `COMMENT_NOTIFICATION_FROM` and `COMMENT_NOTIFICATION_TO` are all set
 - Comment list loaded client-side from `/api/comments?slug=...`
 - Admin delete via `comments.delete` action
 - UI: `<CommentSection />` from `@respectify/astro/components/CommentSection.astro`
