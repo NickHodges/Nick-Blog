@@ -94,6 +94,10 @@ export default defineConfig({
       RESPECTIFY_API_KEY: envField.string({ context: 'server', access: 'secret' }),
       ADMIN_EMAIL: envField.string({ context: 'server', access: 'secret' }),
       ADMIN_PASSWORD: envField.string({ context: 'server', access: 'secret' }),
+      // New-comment emails (src/lib/comments/). Optional: without all three, no email is sent
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      COMMENT_NOTIFICATION_FROM: envField.string({ context: 'server', access: 'secret', optional: true }),
+      COMMENT_NOTIFICATION_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {
