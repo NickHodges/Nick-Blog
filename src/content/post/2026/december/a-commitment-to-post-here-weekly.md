@@ -2,7 +2,7 @@
 title: A commitment To Post Here Weekly
 description: My challenge for 2027
 publishDate: 2027-01-01
-draft: false
+draft: true
 tags:
   - personal
 author: Nick Hodges
