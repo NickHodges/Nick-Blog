@@ -72,6 +72,14 @@ Both `post` and `delphi` render at `/posts/[slug]`.
 - Postbuild script: `pagefind --site dist/client/`
 - Search UI in `src/components/Search.astro` (production builds only)
 
+### Post Editor (Keystatic)
+
+- Keystatic in local storage mode at `/keystatic`, under `npm run dev` only; schema in `keystatic.config.ts` (mirrors `src/content.config.ts`, plus the legacy `featured` and `order` keys)
+- `devOnly()` (`src/lib/dev-only-integration.ts`) keeps it and `@astrojs/react` out of builds; React is only for Keystatic's admin UI
+- `src/lib/keystatic/keystatic-local.ts` replaces the `@keystatic/astro` integration: the admin page is an Astro route, but the file API is Vite dev-server middleware in Node, because Astro routes run in the Workers runtime with no filesystem
+- Edits `.md` posts in `post` and `delphi`; `.mdx` posts are edited by hand
+- Post dates are `YYYY-MM-DD` (Keystatic's date field cannot read other formats)
+
 ### Analytics
 
 - Umami Cloud, through `src/components/Umami.astro` in `BaseHead.astro`; production builds only, and only on the `site` hostname (`data-domains`)

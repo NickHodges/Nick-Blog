@@ -1,7 +1,7 @@
 ---
 title: The Three Categories of Sports
 description: 'Sports can fall into three distinct categories.  And what is a sport anyway?'
-publishDate: 03 July 2024
+publishDate: 2024-07-03
 tags:
   - sports
   - thoughts
