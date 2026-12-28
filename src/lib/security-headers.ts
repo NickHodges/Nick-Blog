@@ -10,10 +10,38 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
-/** Set the security headers on `response`, leaving any it already has. */
-export function applySecurityHeaders(response: Response): Response {
+/** Set the security headers on `headers`, leaving any already there. */
+function setMissingSecurityHeaders(headers: Headers): void {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-    if (!response.headers.has(name)) response.headers.set(name, value);
+    if (!headers.has(name)) headers.set(name, value);
   }
-  return response;
+}
+
+/**
+ * Set the security headers on `response`, leaving any it already has.
+ * Returns the same response when its headers can be changed, and otherwise a copy of it (same
+ * body, status and status text) that carries them.
+ */
+export function applySecurityHeaders(response: Response): Response {
+  try {
+    setMissingSecurityHeaders(response.headers);
+    return response;
+  } catch (error) {
+    // Headers of a response from the Cache API, `fetch()` or `Response.redirect()` are immutable:
+    // `set` throws a TypeError before changing anything. Nothing else here throws one, and
+    // anything that is not a TypeError is not ours to handle.
+    if (!(error instanceof TypeError)) throw error;
+  }
+
+  // A 101 cannot be rebuilt (the constructor rejects the status), so it goes back as it came.
+  if (response.status === 101) return response;
+
+  const headers = new Headers(response.headers);
+  setMissingSecurityHeaders(headers);
+  // `response.body` is null for the null-body statuses (204, 205, 304), which is what they need.
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }

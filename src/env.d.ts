@@ -4,7 +4,7 @@
 /// <reference path="../worker-configuration.d.ts" />
 
 declare module '@pagefind/default-ui' {
-  declare class PagefindUI {
+  class PagefindUI {
     constructor(arg: unknown);
   }
 }

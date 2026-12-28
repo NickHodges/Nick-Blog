@@ -8,8 +8,11 @@ import { remarkReadingTime } from './src/utils/remark-reading-time';
 import icon from 'astro-icon';
 import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
+import react from '@astrojs/react';
 import respectify from '@respectify/astro';
 import { COMMENTS_API_PATH } from './src/lib/comments-config';
+import { devOnly } from './src/lib/dev-only-integration';
+import { keystaticLocal } from './src/lib/keystatic/keystatic-local';
 
 import astroStarlightRemarkAsides from 'astro-starlight-remark-asides';
 import remarkDirective from 'remark-directive';
@@ -62,6 +65,10 @@ export default defineConfig({
     icon(),
     sitemap(),
     mdx(),
+    // The Keystatic post editor at /keystatic (keystatic.config.ts), and the React its admin UI needs.
+    // Development only: neither reaches the production build
+    devOnly(react()),
+    devOnly(keystaticLocal()),
   ],
   // Astro 6's whitespace handling; Astro 7's default ('jsx') runs adjacent inline elements together
   compressHTML: true,
