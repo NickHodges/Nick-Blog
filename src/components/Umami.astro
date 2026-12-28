@@ -1,0 +1,15 @@
+---
+import { PUBLIC_UMAMI_SCRIPT_URL, PUBLIC_UMAMI_WEBSITE_ID } from 'astro:env/client';
+
+/**
+ * Umami page-view analytics (https://docs.umami.is/docs/collect-data).
+ * Off unless both variables are set at build time, and never in dev.
+ * Loaded outside the cookie banner: the tracker sets no cookies.
+ */
+const isEnabled = import.meta.env.PROD && PUBLIC_UMAMI_SCRIPT_URL !== undefined && PUBLIC_UMAMI_WEBSITE_ID !== undefined;
+
+// Only count visits to the live hostname, not previews or localhost
+const trackedDomain = Astro.site?.hostname;
+---
+
+{isEnabled && <script is:inline defer src={PUBLIC_UMAMI_SCRIPT_URL} data-website-id={PUBLIC_UMAMI_WEBSITE_ID} data-domains={trackedDomain} />}

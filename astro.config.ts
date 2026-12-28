@@ -98,6 +98,10 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       COMMENT_NOTIFICATION_FROM: envField.string({ context: 'server', access: 'secret', optional: true }),
       COMMENT_NOTIFICATION_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Umami analytics (src/components/Umami.astro). Optional: without both, no tracker is rendered.
+      // Public and read at build time: pages are prerendered, so these are not Worker secrets
+      PUBLIC_UMAMI_SCRIPT_URL: envField.string({ context: 'client', access: 'public', optional: true, url: true }),
+      PUBLIC_UMAMI_WEBSITE_ID: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   vite: {

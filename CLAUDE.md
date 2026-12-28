@@ -72,6 +72,12 @@ Both `post` and `delphi` render at `/posts/[slug]`.
 - Postbuild script: `pagefind --site dist/client/`
 - Search UI in `src/components/Search.astro` (production builds only)
 
+### Analytics
+
+- Umami Cloud, through `src/components/Umami.astro` in `BaseHead.astro`; production builds only, and only on the `site` hostname (`data-domains`)
+- Off unless `PUBLIC_UMAMI_SCRIPT_URL` and `PUBLIC_UMAMI_WEBSITE_ID` are set at build time (public `astro:env` values, set in the `deploy` job in `.github/workflows/ci.yml`, not Worker secrets)
+- Loaded outside the cookie banner (no cookies); Google Ads and AdSense stay behind it
+
 ### Deployment
 
 - Cloudflare Workers with `@astrojs/cloudflare` (`wrangler.jsonc`); see `CLOUDFLARE_SETUP.md`

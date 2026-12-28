@@ -66,6 +66,8 @@ jobs:
 
       # The build only checks that these exist: the Worker reads its real secrets at runtime.
       # `npm run build`, not build:ci: only it runs the postbuild step that writes the search index
+      # The Umami values are public (they appear in every page's source) and are baked into the
+      # prerendered pages here, so only the deployed build carries the tracker
       - name: Run build
         run: npm run build
         env:
@@ -73,6 +75,8 @@ jobs:
           ADMIN_PASSWORD: ci-test-password
           RESPECTIFY_EMAIL: ci@example.com
           RESPECTIFY_API_KEY: ci-test-key
+          PUBLIC_UMAMI_SCRIPT_URL: https://cloud.umami.is/script.js
+          PUBLIC_UMAMI_WEBSITE_ID: 27d4e97a-cbee-425b-b283-ee8e5e40e47c
 
       # `npm run build` also runs the postbuild Pagefind step; a deploy without the index breaks search
       - name: Check the search index was built

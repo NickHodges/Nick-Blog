@@ -3,7 +3,7 @@ title: 'Privacy Policy'
 draft: false
 ---
 
-**Last updated:** March 14, 2026
+**Last updated:** December 28, 2026
 
 This Privacy Policy describes how nickhodges.com ("the Site") collects, uses, and protects your information.
 
@@ -34,7 +34,7 @@ The Site uses cookies in the following ways:
 
 ### Analytics
 
-The Site uses Vercel Web Analytics, which collects anonymous usage data (page views, referrers) without using cookies or collecting personally identifiable information.
+The Site uses [Umami](https://umami.is), a third-party analytics service, to count page views and referrers. Umami does not use cookies or track you across other sites. It is loaded for all visitors, whatever your choice in the consent banner.
 
 ## How We Use Your Information
 
@@ -49,6 +49,7 @@ The Site uses the following third-party services:
 - **Cloudflare** — Hosting, and database hosting for comments
 - **Respectify** — Comment moderation
 - **Google Ads** — Conversion tracking (only with your consent)
+- **Umami** — Page view analytics
 
 ## Data Retention
 
