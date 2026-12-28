@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
+import { isPublished } from './published';
 
 type BlogCollection = 'post' | 'delphi';
 
@@ -13,10 +14,10 @@ type DatedEntry = {
   };
 };
 
-/** Filters out draft posts in production. */
+/** Filters out drafts and not-yet-due (future publishDate) posts in production. */
 export async function getPublishedEntries<C extends BlogCollection>(collection: C): Promise<Array<CollectionEntry<C>>> {
   return await getCollection(collection, ({ data }) => {
-    return import.meta.env.PROD ? data.draft !== true : true;
+    return import.meta.env.PROD ? isPublished(data) : true;
   });
 }
 

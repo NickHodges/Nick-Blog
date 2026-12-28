@@ -33,6 +33,8 @@ Blog content uses Astro content collections defined in `src/content.config.ts`:
 
 Both `post` and `delphi` render at `/posts/[slug]`.
 
+Production builds hide drafts and pre-published posts (a future `publishDate`); dev shows both. The filter is `isPublished` in `src/data/published.ts`, applied by `getPublishedEntries` in `src/data/collection-helpers.ts`. A daily 13:00 UTC cron in `.github/workflows/ci.yml` redeploys when a post comes due, so a future-dated post goes live on its date (morning US Eastern) without a push.
+
 ### UI
 
 - Tailwind CSS 4 via `@tailwindcss/vite`, configured in `src/styles/global.css` (`@theme`, dark variant on `data-theme`); `tailwind.config.ts` holds only the custom `prose-cactus` typography, loaded with `@config`

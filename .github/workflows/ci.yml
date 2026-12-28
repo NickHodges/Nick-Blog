@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Rebuilds the site so pre-published posts (future publishDate) go live on their date.
+  # 13:00 UTC = 8am EST / 9am EDT; a date-only publishDate becomes due at midnight UTC.
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -41,11 +46,43 @@ jobs:
           RESPECTIFY_EMAIL: ci@example.com
           RESPECTIFY_API_KEY: ci-test-key
 
+  should-deploy:
+    name: Decide whether to deploy
+    # Never from a pull request, and only from main
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      # A push or a manual run always deploys; a scheduled run deploys only when a
+      # pre-published post has come due (publishDate of today, or yesterday in case
+      # a scheduled run was skipped). Quotes around the date are optional in frontmatter.
+      - name: Check for posts coming due
+        id: decide
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" != "schedule" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          today=$(date -u +%Y-%m-%d)
+          yesterday=$(date -u -d yesterday +%Y-%m-%d)
+          if grep -rqE "^publishDate: ['\"]?(${today}|${yesterday})" src/content/post src/content/delphi; then
+            echo "A post is due; deploying."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No post due today; skipping the deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
     name: Deploy to Cloudflare
-    # Only what has passed the checks above, and only from main
-    needs: lint
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Only what has passed the checks above
+    needs: [lint, should-deploy]
+    if: needs.should-deploy.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-production
