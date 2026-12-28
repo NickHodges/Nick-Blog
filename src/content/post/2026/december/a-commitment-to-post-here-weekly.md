@@ -8,7 +8,7 @@ tags:
 author: Nick Hodges
 featured: false
 ---
-As the new year starts, I'm going to follow Ryan Holiday's advice and do a really hard thing.
+As the new year starts, I'm going to follow [Ryan Holiday's advice](https://ryanholiday.net/what-is-new-year-new-you/) and do a really hard thing.
 
 My hard thing is I am going to commit to myself to post a new blog entry here every Friday.
 
